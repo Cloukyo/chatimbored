@@ -1,0 +1,81 @@
+Picked takes: lobby_take1 (lobby.ogg), round_take3 (round.ogg), round_tense_take1 (round_tense.ogg), finale_take1 (finale.ogg)
+
+Morbid Masquerade - background music takes (29 Nov 2026)
+=========================================================
+
+Tool:   ComfyUI (D:\AI\ComfyUI\ComfyUI), run headless on 127.0.0.1:8189 through its API.
+        The Comfy Desktop app was not used or changed.
+Model:  ACE-Step 1.5 Turbo (MIT licence, fine for commercial use)
+        diffusion  acestep_v1.5_turbo.safetensors
+        text enc.  qwen_0.6b_ace15 + qwen_1.7b_ace15 (DualCLIPLoader, type "ace")
+        vae        ace_1.5_vae.safetensors
+        (all on E:\AI\Models\ComfyUI)
+Settings: lyrics "[Instrumental]", language en, generate_audio_codes on, cfg_scale 2.0,
+        temperature 0.85, top_p 0.9; KSampler 8 steps, euler/simple, cfg 1, AuraFlow shift 3.
+        Same graph as workflow "24 - ACE-Step 1.5 - Game Soundtrack".
+Seeds:  take1 1103, take2 4271, take3 90517 (finale take3: 77003, see Problems).
+Length: each take was generated 20 s longer than the target, so the loop is cut from the
+        middle of the piece, away from its intro and ending.
+
+Prompts (tags / BPM / time signature / key)
+-------------------------------------------
+lobby (96 BPM, 3/4, A minor):
+  instrumental, mysterious elegant slow waltz, 3/4 time, music box melody, harpsichord arpeggios,
+  soft legato strings, eerie celesta, masquerade ball, gothic chamber music, haunting, candlelit,
+  subtle unease, steady continuous groove, no vocals
+
+round (136 BPM, 3/4, C minor):
+  instrumental, suspenseful creeping thriller underscore, pizzicato strings, low cello ostinato,
+  ticking clock percussion, woodblock ticks, dark ballroom waltz undertone, sneaking, murder mystery,
+  tension, steady continuous groove, no vocals
+
+round_tense (170 BPM, 4/4, C minor - same key as round so the switch is smooth):
+  instrumental, urgent high tension thriller, driving staccato strings, staccato brass stabs,
+  fast ticking clock percussion, pounding low drums, racing ostinato, dark waltz undertone,
+  murder mystery countdown, relentless, steady continuous groove, no vocals
+
+finale (126 BPM, 3/4, D minor):
+  instrumental, dramatic dark orchestral waltz, full orchestra, wordless choir pads, ooh aah choir,
+  timpani rolls, sweeping strings, brass, gothic grand ballroom, villain reveal, climactic,
+  epic and sinister, steady continuous groove, no lyrics
+
+Loop trimming (loop.py)
+-----------------------
+For each take, loop.py searches for a start point (in the first few seconds of sound) and an end
+point (near the target length, at least 6 s before the ending and before any silent gap) where the
+next 3 s of music sound most alike. The end point is then sample-aligned to the start, and a 0.25 s
+equal-power crossfade is applied at the head, so the file wraps without a click. Loudness is set to
+-18 LUFS, with peaks kept under -1.5 dBFS (lobby take1 is peaky, so it stays at about -21 LUFS).
+Output: OGG Vorbis q6, 48 kHz stereo. In Godot, tick "Loop" on the import (offset 0).
+"match" = similarity of the start and end points (1.0 = identical); higher means a less noticeable wrap.
+
+Files (loop length, match, measured tempo)
+------------------------------------------
+lobby_take1.ogg        90.9 s  0.94  95 BPM   <- pick
+lobby_take2.ogg        89.5 s  0.66  95 BPM
+lobby_take3.ogg        94.7 s  0.95  95 BPM   (runner-up)
+round_take1.ogg        88.7 s  0.81  137 BPM  (runner-up)
+round_take2.ogg        88.7 s  0.74  137 BPM
+round_take3.ogg        88.0 s  0.95  134 BPM  <- pick
+round_tense_take1.ogg  56.5 s  0.92  170 BPM  <- pick
+round_tense_take2.ogg  56.5 s  0.51  170 BPM
+round_tense_take3.ogg  60.3 s  0.38  176 BPM  (weak loop point)
+finale_take1.ogg       92.9 s  0.91  125 BPM  <- pick
+finale_take2.ogg       74.9 s  0.68  125 BPM  (shorter: no good match nearer 90 s)
+finale_take3.ogg       92.9 s  0.85  125 BPM  (runner-up)
+
+The picks are based on loop-point quality and tempo only. Nobody has listened to them yet;
+choose by ear.
+
+Raw, untrimmed takes (FLAC, about 110 s / 80 s): raw\MorbidMasquerade\
+Per-file loop details: loops.jsonl.  Scripts: generate.py, loop.py, seamcheck.py.
+
+Problems
+--------
+- finale take3 with seed 90517 kept stopping: it had 2 s silent gaps at 26 s and 72 s.
+  It is kept in raw\rejected\ and was replaced by seed 77003.
+- round_tense takes are 56-60 s: the model's 80 s pieces end at about 67-79 s, which leaves
+  less usable body.
+- Vocals were not checked automatically (the local Whisper model folder is incomplete). All
+  prompts say instrumental with "[Instrumental]" lyrics, but listen for stray choir syllables
+  in the finale takes.

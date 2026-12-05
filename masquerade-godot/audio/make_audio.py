@@ -7,6 +7,7 @@ Usage, from the repo root:  python3 masquerade-godot/audio/make_audio.py
 Needs numpy and ffmpeg (for the .ogg music loops)."""
 
 import os
+import sys
 import subprocess
 import wave
 
@@ -296,6 +297,10 @@ def main():
         "round_tense": ("round", 138 * 1.25, True, 2),
         "finale": ("finale", 126, True, 2),
     }
+    # The four music tracks are now AI-generated (see music/AI_MUSIC_NOTES.txt), so the
+    # synthesised versions are only baked again when asked for with --synth-music.
+    if "--synth-music" not in sys.argv:
+        tracks = {}
     for name, (scene, tempo, urgent, passes) in tracks.items():
         write_ogg(os.path.join(HERE, "music", name + ".ogg"), band(scene, tempo, urgent, passes))
         print("music", name)
